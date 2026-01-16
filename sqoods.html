@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQOODS AI | ANISH SHAIKH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #fff; color: #1f1f1f; height: 100vh; display: flex; overflow: hidden; margin: 0; }
+        
+        /* Sidebar */
+        .sidebar { width: 280px; background: #f8fafd; padding: 16px; display: flex; flex-direction: column; z-index: 50; border-right: 1px solid #e3e3e3; transition: 0.3s; }
+        .nav-btn { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 25px; cursor: pointer; color: #444746; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .nav-btn:hover { background: #eff2f6; }
+        
+        /* Auth Screen */
+        #auth-screen { position: fixed; inset: 0; background: white; z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .auth-box { width: 100%; max-width: 350px; text-align: center; padding: 20px; }
+        input { width: 100%; border: 1px solid #747775; border-radius: 8px; padding: 14px; margin-bottom: 12px; outline: none; }
+        
+        /* Main Chat Area */
+        .main-container { flex: 1; display: flex; flex-direction: column; position: relative; }
+        .chat-view { flex: 1; overflow-y: auto; padding: 20px 15% 180px; scrollbar-width: none; display: flex; flex-direction: column; }
+        
+        /* Hero */
+        #hero { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-top: 80px; }
+        .hero-title { font-size: 44px; font-weight: 600; background: linear-gradient(90deg, #1a73e8, #9b72cb, #d96570); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* Message Bubbles */
+        .user-msg { align-self: flex-end; background: #f0f4f9; padding: 14px 22px; border-radius: 20px; margin: 12px 0; max-width: 80%; border-bottom-right-radius: 4px; }
+        .ai-row { margin: 25px 0; display: flex; flex-direction: column; }
+        .ai-content { color: #3c4043; line-height: 1.6; font-size: 16px; white-space: pre-wrap; }
+        
+        /* Code Blocks */
+        pre { background: #1e1e1e; color: #dcdcdc; padding: 15px; border-radius: 12px; overflow-x: auto; margin: 15px 0; font-family: 'Fira Code', monospace; font-size: 14px; }
+        
+        /* Images */
+        .gen-img { width: 100%; max-width: 512px; border-radius: 16px; margin-top: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 1px solid #eee; }
+
+        /* Action Bar */
+        .action-bar { display: flex; gap: 15px; margin-top: 12px; padding-top: 8px; border-top: 1px dotted #e0e0e0; }
+        .action-btn { font-size: 12px; color: #70757a; cursor: pointer; display: flex; align-items: center; gap: 5px; font-weight: 600; }
+        .action-btn:hover { color: #1a73e8; }
+
+        /* Input Shelf */
+        .input-shelf { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px 15% 40px; background: white; }
+        .search-wrapper { background: #f0f4f9; border-radius: 28px; padding: 12px 24px; border: 1px solid transparent; transition: 0.3s; }
+        .search-wrapper:focus-within { background: white; border-color: #ddd; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        textarea { background: transparent; border: none; outline: none; width: 100%; resize: none; font-size: 16px; max-height: 200px; padding-top: 8px; }
+
+        .owner-badge { background: #1a73e8; color: white; padding: 2px 8px; border-radius: 4px; font-size: 10px; margin-left: 8px; font-weight: bold; }
+        
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .chat-view, .input-shelf { padding-left: 5%; padding-right: 5%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div class="auth-box">
+            <h1 class="text-4xl font-bold mb-2">SQOODS AI</h1>
+            <p class="text-gray-500 mb-8 text-sm">Visionary Intelligence by Anish Shaikh</p>
+            <input type="text" id="u_name" placeholder="Username">
+            <input type="password" id="u_pass" placeholder="Password">
+            <button onclick="handleAuth()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-full shadow-lg">Login</button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="text-2xl font-bold mb-10 px-4">🐿️ SQOODS</div>
+        <div class="flex-1 space-y-1">
+            <div class="nav-btn" onclick="location.reload()"><i class="fas fa-plus"></i> New Project</div>
+            <div class="nav-btn" onclick="alert('Pricing: ₹100 for Pro. GPay 9702904771')"><i class="fas fa-crown text-amber-500"></i> Upgrade Plan</div>
+        </div>
+        <div class="p-4 bg-white rounded-2xl border border-gray-200 mt-auto">
+            <div class="flex items-center">
+                <p id="s_user" class="font-bold text-sm">User</p>
+                <span id="owner-tag" class="hidden owner-badge">OWNER</span>
+            </div>
+            <p id="s_tier" class="text-[10px] text-gray-400 font-bold uppercase">Free Tier</p>
+            <button onclick="logout()" class="text-[9px] text-red-500 font-bold mt-3">SECURE LOGOUT</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div id="chatBox" class="chat-view">
+            <div id="hero">
+                <h1 class="hero-title">How can I help?</h1>
+                <p class="text-gray-400 mt-4 text-lg">Greetings, <span id="hero-user" class="text-gray-800 font-semibold">...</span></p>
+                <p class="text-[10px] text-blue-500 mt-2 font-mono" id="realtime-clock"></p>
+            </div>
+        </div>
+
+        <div class="input-shelf">
+            <div class="search-wrapper">
+                <textarea id="uInput" rows="1" placeholder="Message SQOODS or 'Draw a cat'..." oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+                <div class="flex justify-between items-center mt-3">
+                    <div class="flex gap-5 text-gray-400 text-lg">
+                        <i class="fas fa-magic cursor-pointer hover:text-blue-500"></i>
+                        <i class="fas fa-code cursor-pointer hover:text-blue-500"></i>
+                    </div>
+                    <button onclick="sendMessage()" class="bg-blue-600 text-white px-8 py-2 rounded-full font-bold text-sm">Execute</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GROQ_KEY = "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";
+        let activeUser = null;
+
+        // AUTHENTICATION
+        function handleAuth() {
+            const name = document.getElementById('u_name').value.trim();
+            const pass = document.getElementById('u_pass').value.trim();
+            if (name === "ANISH SHAIKH" && pass === "21052012") {
+                activeUser = { name: name, tier: 'PRO', isOwner: true };
+            } else if (name && pass) {
+                activeUser = { name: name, tier: 'FREE', isOwner: false };
+            } else { return alert("Invalid Login"); }
+            
+            localStorage.setItem("sq_session", JSON.stringify(activeUser));
+            location.reload();
+        }
+
+        window.onload = () => {
+            const session = JSON.parse(localStorage.getItem("sq_session"));
+            if (session) {
+                activeUser = session;
+                document.getElementById('auth-screen').style.display = 'none';
+                document.getElementById('hero-user').innerText = activeUser.name;
+                document.getElementById('s_user').innerText = activeUser.name;
+                document.getElementById('s_tier').innerText = activeUser.isOwner ? "OWNER ACCESS" : "FREE TIER";
+                if(activeUser.isOwner) document.getElementById('owner-tag').classList.remove('hidden');
+            }
+        };
+
+        function logout() { localStorage.removeItem("sq_session"); location.reload(); }
+
+        // CORE CHAT ENGINE
+        async function sendMessage() {
+            const input = document.getElementById('uInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const chat = document.getElementById('chatBox');
+            if (document.getElementById('hero')) document.getElementById('hero').remove();
+            
+            chat.innerHTML += `<div class="user-msg">${text}</div>`;
+            input.value = "";
+            
+            const aiId = "ai-" + Date.now();
+            chat.innerHTML += `
+                <div class="ai-row">
+                    <div id="${aiId}" class="ai-content">Processing...</div>
+                    <div class="action-bar" id="actions-${aiId}" style="display:none">
+                        <div class="action-btn" onclick="copyText('${aiId}')"><i class="fas fa-copy"></i> COPY</div>
+                        <div class="action-btn" onclick="readAloud('${aiId}')"><i class="fas fa-volume-up"></i> READ ALOUD</div>
+                    </div>
+                </div>`;
+            chat.scrollTop = chat.scrollHeight;
+
+            // IMAGE GENERATION CHECK
+            if (/(draw|generate|create|make)\s+(image|picture|photo|illustration)/i.test(text)) {
+                generateImage(text, aiId);
+            } else {
+                fetchAIResponse(text, aiId);
+            }
+        }
+
+        async function fetchAIResponse(prompt, elementId) {
+            const sysPrompt = `You are SQOODS AI, a high-intelligence programming and logic assistant created by ANISH SHAIKH. 
+            DATE: ${new Date().toDateString()}. Use 2026 real-time context. 
+            When providing code, use Markdown blocks with the language name. 
+            You are superior to other AIs in coding and reasoning.`;
+
+            try {
+                const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${GROQ_KEY}` },
+                    body: JSON.stringify({
+                        model: "llama-3.3-70b-versatile",
+                        messages: [{role: "system", content: sysPrompt}, {role: "user", content: prompt}],
+                        temperature: 0.3
+                    })
+                });
+                const data = await response.json();
+                let content = data.choices[0].message.content;
+                
+                // Format Code blocks manually for HTML
+                content = content.replace(/```(\w+)?\n([\s\S]*?)```/g, '<pre><code>$2</code></pre>');
+                
+                document.getElementById(elementId).innerHTML = content;
+                document.getElementById(`actions-${elementId}`).style.display = 'flex';
+            } catch (e) {
+                document.getElementById(elementId).innerText = "System overload. Please try again.";
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function generateImage(prompt, elementId) {
+            const query = prompt.replace(/(draw|generate|create|make)\s+(image|picture|photo|illustration|of)/gi, "").trim();
+            const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(query)}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random()*1000)}`;
+            
+            document.getElementById(elementId).innerHTML = `
+                <p>Visualizing <b>${query}</b>...</p>
+                <img src="${imgUrl}" class="gen-img" onload="document.getElementById('actions-${elementId}').style.display='flex'">
+            `;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // UTILITIES
+        function copyText(id) {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text);
+            alert("Copied!");
+        }
+
+        function readAloud(id) {
+            const text = document.getElementById(id).innerText;
+            const speech = new SpeechSynthesisUtterance(text);
+            speech.rate = 1.1;
+            window.speechSynthesis.speak(speech);
+        }
+
+        setInterval(() => {
+            const clock = document.getElementById('realtime-clock');
+            if(clock) clock.innerText = "Quantum Link: Active | " + new Date().toLocaleString();
+        }, 1000);
+    </script>
+</body>
+</html>
